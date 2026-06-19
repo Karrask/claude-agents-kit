@@ -1,0 +1,40 @@
+# workflow.config — GitHub Projects v2 workflow configuration
+#
+# Copy this file to .claude/workflow.config and fill in your values.
+# This file is sourced by all scripts in scripts/ at startup.
+#
+# Usage:
+#   cp .claude/workflow.config.example .claude/workflow.config
+#   # Then edit the values below
+#
+# IMPORTANT: Add .claude/workflow.config to .gitignore (contains repo-specific IDs)
+
+# ── Required ──────────────────────────────────────────────────────────────────
+
+# GitHub repo in owner/name format
+GITHUB_REPO="owner/repo"
+
+# GitHub Projects v2 numeric ID (visible in the project URL)
+# e.g. https://github.com/users/owner/projects/1 → GITHUB_PROJECT_NUMBER=1
+GITHUB_PROJECT_NUMBER=1
+
+# ── Optional ──────────────────────────────────────────────────────────────────
+
+# Path to your master plan file (used by /sync-plan command)
+# Leave empty to disable sync-plan
+PLAN_FILE="docs/PLAN.md"
+
+# Source file for AGENTS.md auto-sync (default: CLAUDE.md)
+AGENTS_DOC_SOURCE="CLAUDE.md"
+
+# ── How to find PROJECT_ID and FIELD_ID ───────────────────────────────────────
+#
+# These are fetched automatically by scripts at runtime. You don't need to set
+# them manually. But if auto-detection fails, you can hardcode them here:
+#
+#   GITHUB_PROJECT_ID=""   # e.g. PVT_kwDOB...
+#   GITHUB_FIELD_ID=""     # e.g. PVTF_lADOB...
+#
+# To find them:
+#   gh project list --owner <owner> --format json | jq '.projects[] | {number, id}'
+#   gh api graphql -f query='query($p: ID!) { node(id: $p) { ... on ProjectV2 { fields(first: 20) { nodes { id name } } } } }' -f p="$GITHUB_PROJECT_ID" --jq '.data.node.fields.nodes[] | select(.name == "Status") | .id'

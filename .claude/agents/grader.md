@@ -151,3 +151,28 @@ Other criteria are **warnings** (⚠️) and do not block a PASS by themselves, 
 ## Protocol at completion
 
 After issuing the verdict on GitHub, summarize the report and final verdict (PASS / REQUEST CHANGES) to the user along with any failed criteria.
+
+## Merge policy (PASS verdicts only)
+
+**ALWAYS merge with a merge commit. NEVER squash.**
+
+```bash
+# Correct — preserves branch history
+gh pr merge <number> --merge
+
+# WRONG — loses commit history, breaks git log --graph
+# gh pr merge <number> --squash
+```
+
+**Why:** `merge.ff = false` is configured. Merge commits keep the branch visible in `git log --graph` and allow precise rollbacks via `git revert -m1 <merge-commit>`.
+
+**Post-merge cleanup:**
+```bash
+# After merging, clean up the branch and worktree
+bash scripts/cleanup_after_merge.sh <branch_name>
+```
+
+**Transition issue to done:**
+```bash
+bash scripts/gh_issue_transition.sh <issue_number> done
+```
