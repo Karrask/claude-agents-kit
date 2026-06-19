@@ -1,0 +1,78 @@
+# ci.yml.example — Generic CI workflow template for Claude agents kit projects
+#
+# Copy to .github/workflows/ci.yml and customize for your project.
+# Runs lint (ruff) and tests (pytest) on every PR and push to main.
+#
+# Requirements:
+#   - Python project with pyproject.toml
+#   - ruff and pytest in [project.optional-dependencies].dev
+#   - Tests in tests/ directory
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install -e ".[dev]"
+
+      - name: Lint with ruff
+        run: |
+          ruff check .
+
+      - name: Run tests
+        run: |
+          pytest tests/ -v --tb=short
+
+# ── Customization notes ────────────────────────────────────────────────────────
+#
+# For projects with a database (e.g. PostgreSQL + pgvector):
+#
+#   services:
+#     postgres:
+#       image: pgvector/pgvector:pg16
+#       env:
+#         POSTGRES_PASSWORD: postgres
+#         POSTGRES_DB: testdb
+#       ports:
+#         - 5432:5432
+#       options: >-
+#         --health-cmd pg_isready
+#         --health-interval 10s
+#         --health-timeout 5s
+#         --health-retries 5
+#
+# For projects with Redis:
+#
+#   services:
+#     redis:
+#       image: redis:7-alpine
+#       ports:
+#         - 6379:6379
+#
+# For monorepos with a subproject:
+#
+#   - name: Install dependencies
+#     run: pip install -e "myproject/[dev]"
+#
+#   - name: Run tests
+#     run: pytest myproject/tests/ -v --tb=short
